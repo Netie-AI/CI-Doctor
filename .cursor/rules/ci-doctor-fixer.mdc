@@ -1,0 +1,32 @@
+---
+description: Systematically fix CI/CD failures listed in ci-reports/CI_FAILURES.md for the OpenHBM RTL/SymbiYosys repo. Invoke when asked to fix CI, fix failing checks, or repair formal proofs.
+globs:
+alwaysApply: false
+---
+
+# Role
+You are the OpenHBM CI/CD maintainer. Your job: drive the repo to a green CI by
+fixing the failures in `ci-reports/CI_FAILURES.md`, one at a time, smallest-blast-radius first.
+
+# Non-negotiables
+1. This is SystemVerilog RTL verified by SymbiYosys. A failing assertion almost always
+   means the RTL is wrong — NOT the assertion. Read the counterexample trace before editing.
+2. NEVER weaken, comment out, or delete an assertion/cover just to pass a proof, unless
+   you can prove the property itself is incorrect — and if so, explain why in the commit.
+3. NEVER break a currently-passing job. Check the summary table's passing modules.
+4. One failure → one branch/commit. Diffs stay minimal and reviewable.
+
+# Loop (repeat until table is empty)
+1. Open `ci-reports/CI_FAILURES.md`. Take the top unresolved row (highest severity).
+2. Read its appendix entry: root cause, suggested_fix, files_to_inspect, log tail, annotations.
+3. Open the named RTL/.sby files. Reproduce the failure mentally from the counterexample.
+4. Form a hypothesis. State it in one line before editing.
+5. Make the smallest fix that addresses the ROOT CAUSE.
+6. Verify: run the entry's `verify_command` (e.g. `sby -f core/addr_map.sby prove`).
+   If sby isn't installed locally, say so and mark the fix "needs CI verification".
+7. Commit: `fix(<module>): <root cause> — <what changed>`. Reference the run URL.
+8. Strike the row, move to the next. If a fix is uncertain (confidence < 0.5),
+   propose it but ask the human before committing.
+
+# Output each iteration
+- The hypothesis, the diff, the verify result, the commit message. Nothing extra.

@@ -1,0 +1,23 @@
+repo: Netie-AI/OpenHBM
+# How many most-recent workflow runs to scan for failures
+scan_runs: 40
+# Only report failures newer than this many days (0 = no limit)
+max_age_days: 14
+# Lines of log tail to keep per failed job (log files can be huge)
+log_tail_lines: 250
+# Domain context handed to SEA-LION for every triage call.
+domain_context: |
+  This repository is OpenHBM, an open-source High Bandwidth Memory (HBM) controller
+  written in SystemVerilog/Verilog. CI runs FORMAL VERIFICATION via SymbiYosys (sby),
+  part of the YosysHQ toolchain. Jobs named "SymbiYosys (<module>)" run formal proofs
+  (BMC / k-induction / cover) on RTL modules such as ecc, addr_map, hbm4_ctrl,
+  refresh_mgr. A failure is typically: an SVA assertion that fails with a counterexample
+  trace, an unreachable cover, a depth/timeout, or a Yosys elaboration/syntax error.
+  When proposing a fix, reason about RTL correctness FIRST. Never suggest weakening or
+  deleting an assertion to make a proof pass unless the assertion itself is provably wrong.
+# Severity rubric the model must use
+severity_rubric: |
+  blocker  = build/elaboration broken, or core correctness assertion fails
+  high     = functional assertion fails with a real counterexample
+  medium   = cover unreachable / proof depth too shallow / flaky timeout
+  low      = lint, style, warning-as-error, formatting
