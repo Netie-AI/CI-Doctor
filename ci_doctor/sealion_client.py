@@ -45,9 +45,24 @@ Return STRICT JSON per the schema. No commentary."""
                     {"role": "user", "content": user},
                 ],
                 temperature=0.2,
-                max_tokens=700,
+                max_tokens=2000,
             )
-            raw = resp.choices[0].message.content.strip()
+            msg = resp.choices[0].message
+            raw = (msg.content or "").strip()
+            if not raw:
+                refusal = getattr(msg, "refusal", None) or ""
+                reason = resp.choices[0].finish_reason or "unknown"
+                detail = refusal or f"empty response (finish_reason={reason})"
+                return {
+                    "root_cause": f"SEA-LION returned no content: {detail}",
+                    "category": "other",
+                    "severity": "medium",
+                    "confidence": 0.0,
+                    "suggested_fix": "Inspect log tail and annotations manually.",
+                    "files_to_inspect": [],
+                    "verify_command": "",
+                    "_triage_failed": True,
+                }
             return _safe_json(raw, job_name)
         except Exception as e:
             return {
